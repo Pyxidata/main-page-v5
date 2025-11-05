@@ -154,7 +154,7 @@ export default function BlogViewer({ initialBlogData, onBack }: BlogViewerProps)
             >
               <div
                 className={`prose prose-invert w-full text-start md:max-w-[800px] overflow-y-auto overflow-x-clip flex-grow opacity-70 pt-4 text-xs sm:text-sm`}
-                style={{ lineHeight: 0.5 }}
+                style={{ lineHeight: 1.2 }}
               >
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm, remarkBreaks]}

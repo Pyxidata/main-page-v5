@@ -62,6 +62,7 @@ export default function PortfolioGallery({onBack} : {onBack: () => void}) {
     const newItemRef = push(galleryRef);
     set(newItemRef, {
       url: 'https://picsum.photos/300/200',
+      description: 'New portfolio item description.'
     });
   };
 
@@ -88,6 +89,8 @@ export default function PortfolioGallery({onBack} : {onBack: () => void}) {
   }, []);
 
   const iconStyle = cn(TextStyle.Body, 'transition duration-500 hover:blur-sm');
+
+  const reversedData = data ? [...data].reverse() : [];
 
   return (
     <motion.div
@@ -181,13 +184,25 @@ export default function PortfolioGallery({onBack} : {onBack: () => void}) {
         </div>
 
         <Spacer className={SpacerStyle.Section} />
- 
+ 
         <AnimatedHorizontalLine stay delay={4}/>
 
         <Spacer className={SpacerStyle.Section} />
+        
+        {isEditMode && (
+          <>
+            <button
+              onClick={handleAddItem}
+              className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-lg font-semibold"
+            >
+              + Add New Image
+            </button>
+            <Spacer className={SpacerStyle.Section} />
+          </>
+        )}
 
         <div className="flex flex-col items-center gap-16 w-full lg:w-2/3">
-          {data?.map((item) => (
+          {reversedData.map((item) => (
             <div key={item.key} className="flex flex-col items-center">
               <img src={item.url} alt={`image: ${item.key}`} className="w-screen max-h-screen object-contain" />
               <Spacer className={SpacerStyle.Label} />
@@ -222,17 +237,6 @@ export default function PortfolioGallery({onBack} : {onBack: () => void}) {
           ))}
         </div>
         
-        {isEditMode && (
-          <>
-            <Spacer className={SpacerStyle.Item} />
-            <button
-              onClick={handleAddItem}
-              className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-lg font-semibold"
-            >
-              + Add New Image
-            </button>
-          </>
-        )}
       </div>
     </motion.div>
   );
