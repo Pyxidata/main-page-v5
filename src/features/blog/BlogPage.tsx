@@ -29,7 +29,7 @@ import { cn } from '../../util/cn.tsx';
 
 export default function BlogPage({
   setIsBlogItemOpen,
-} : {
+}: {
   setIsBlogItemOpen: Dispatch<SetStateAction<boolean>>
 }): JSX.Element {
   const [blogs, setBlogs] = useState<BlogItem[]>([]);
@@ -53,9 +53,9 @@ export default function BlogPage({
             setIntroText(data[key]);
           } else {
             loadedBlogs.push({
-            id: key,
-            ...data[key],
-          });
+              id: key,
+              ...data[key],
+            });
           }
         });
       }
@@ -68,6 +68,22 @@ export default function BlogPage({
 
     return () => unsubscribe();
   }, []);
+
+  /**
+   * NEW: Logic to open blog from URL query parameter (?blog=ID)
+   */
+  useEffect(() => {
+    if (blogs.length > 0 && !selectedBlog) {
+      const params = new URLSearchParams(window.location.search);
+      const blogId = params.get('blog');
+      if (blogId) {
+        const blogToOpen = blogs.find(b => b.id === blogId);
+        if (blogToOpen) {
+          setSelectedBlog(blogToOpen);
+        }
+      }
+    }
+  }, [blogs]);
 
   useEffect(() => { 
     setIsBlogItemOpen(selectedBlog != null)
@@ -107,6 +123,18 @@ export default function BlogPage({
 
   const handleBlogClick = (blog: BlogItem) => {
     setSelectedBlog(blog);
+    // Sync URL when clicking
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set('blog', blog.id!);
+    window.history.pushState({}, '', newUrl);
+  };
+
+  const handleBack = () => {
+    setSelectedBlog(null);
+    // Clear URL when going back
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.delete('blog');
+    window.history.pushState({}, '', newUrl);
   };
 
   const handleAddBlog = async () => {
@@ -122,7 +150,6 @@ export default function BlogPage({
     try {
       const newBlogRef = push(ref(database, 'blogs'));
       await set(newBlogRef, newBlog);
-      // Navigate to the newly created blog within the same page
       setSelectedBlog({ ...newBlog, id: newBlogRef.key! });
     } catch (error) {
       console.error("Error adding new blog: ", error);
@@ -160,12 +187,13 @@ export default function BlogPage({
   };
 
   if (selectedBlog) {
+    console.log(selectedBlog)
     return (
       <div className="w-full h-full flex items-top justify-center">
         <div className="w-full flex flex-col items-center lg:max-w-[800px]">
           <BlogViewer
             initialBlogData={selectedBlog}
-            onBack={() => setSelectedBlog(null)}
+            onBack={handleBack}
           />
         </div>
       </div>
@@ -375,14 +403,14 @@ export default function BlogPage({
                         Remove
                       </button>
                     )}
-                  </motion.li>
-                ))}
-              </motion.ul>
-            )}
-          </AnimatePresence>
+                    </motion.li>
+                  ))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
+          </div>
+          <Spacer className={SpacerStyle.Article} />
         </div>
-        <Spacer className={SpacerStyle.Article} />
-      </div>
-    </motion.div>
+      </motion.div>
   );
 }

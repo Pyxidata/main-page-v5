@@ -28,7 +28,7 @@ export default function Menu() {
   const [password, setPassword] = useState('');
   const [bgLinks, setBgLinks] = useState<{ [key: string]: string }>({});
   const [newLink, setNewLink] = useState('');
-  const [newKey, setNewKey] = useState(''); // New state for the key of the new link
+  const [newKey, setNewKey] = useState(''); 
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [newKeyInput, setNewKeyInput] = useState('');
   const [menuState, setMenuState] = useState<MenuState>(MenuState.Init);
@@ -40,6 +40,17 @@ export default function Menu() {
   const [isBGDisabled, setIsBGDisabled] = useState(false);
 
   const { isEditMode, setEditMode } = useUserStore();
+
+  // Determine if this is a deep link session
+  const isDeepLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('blog') !== null;
+
+  useEffect(() => {
+    if (isDeepLink) {
+      setMenuState(MenuState.Blog);
+      setMenuListVisible(false);
+      setIsBlogOpen(true); 
+    }
+  }, [isDeepLink]);
 
   const handleSignIn = async () => {
     try {
@@ -129,6 +140,20 @@ export default function Menu() {
   }, [message]);
 
   useEffect(() => {
+    if (isDeepLink) {
+      const bgRef = ref(db, 'bg');
+      onValue(bgRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          const sortedKeys = Object.keys(data).sort();
+          const sortedLinks: { [key: string]: string } = {};
+          sortedKeys.forEach(key => { sortedLinks[key] = data[key]; });
+          setBgLinks(sortedLinks);
+        }
+      });
+      return;
+    }
+
     const timer = setTimeout(() => {
       setMenuListVisible(true);
     }, 2800);
@@ -152,7 +177,7 @@ export default function Menu() {
       unsubscribe();
       clearTimeout(timer);
     };
-  }, []);
+  }, [isDeepLink]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -167,6 +192,8 @@ export default function Menu() {
   }, [menuState]);
 
   useEffect(() => {
+    if (isDeepLink) return; 
+
     let timer: NodeJS.Timeout;
     if (menuState === MenuState.Blog) {
       timer = setTimeout(() => {
@@ -176,7 +203,7 @@ export default function Menu() {
       setIsBlogOpen(false);
     }
     return () => clearTimeout(timer);
-  }, [menuState]);
+  }, [menuState, isDeepLink]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -513,8 +540,16 @@ export default function Menu() {
           )}
         </AnimatePresence>
 
+        {/* --- DELAY LOGIC ADDED HERE --- */}
         { menuState === MenuState.Blog && (
-          <BlogPage setIsBlogItemOpen={setIsBlogItemOpen}/>
+          <motion.div
+            className="w-full h-full"
+            initial={{ opacity: isDeepLink ? 0 : 1 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: isDeepLink ? 2.5 : 0, duration: 0.5 }}
+          >
+            <BlogPage setIsBlogItemOpen={setIsBlogItemOpen}/>
+          </motion.div>
         )}
 
         <AnimatePresence>
