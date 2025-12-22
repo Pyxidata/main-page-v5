@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { getDatabase, ref, onValue, push, remove, set, get } from 'firebase/database';
+import { getDatabase, ref, onValue, set, get, remove } from 'firebase/database';
 import PageLayout from '../../shared/components/layouts/PageLayout';
 import { cn } from '../../util/cn';
 import { MenuList } from './components/MenuList';
@@ -41,7 +41,6 @@ export default function Menu() {
 
   const { isEditMode, setEditMode } = useUserStore();
 
-  // Determine if this is a deep link session
   const isDeepLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('blog') !== null;
 
   useEffect(() => {
@@ -218,6 +217,9 @@ export default function Menu() {
 
   const half = (value: number) => isMobile ? value / 2 : value;
   const squareStyle = 'absolute border-white/50 w-[150px] sm:w-[300px] h-[150px] sm:h-[300px] flex flex-col';
+
+  // FIX: Determine visibility based on actual state transitions
+  const isMenuContentVisible = menuListVisible && (menuState === MenuState.Init || menuState === MenuState.Default);
 
   return (
     <PageLayout
@@ -396,6 +398,7 @@ export default function Menu() {
           </motion.div>
         )}
       </AnimatePresence>
+
       <motion.div
         className={cn(squareStyle, 'items-center border-2 sm:border-4 justify-center text-center z-50')}
         animate={{
@@ -540,7 +543,6 @@ export default function Menu() {
           )}
         </AnimatePresence>
 
-        {/* --- DELAY LOGIC ADDED HERE --- */}
         { menuState === MenuState.Blog && (
           <motion.div
             className="w-full h-full"
@@ -621,7 +623,7 @@ export default function Menu() {
           setMenuState(MenuState.Misc)
           setMenuListVisible(false)
         }}
-        visible={menuListVisible}
+        visible={isMenuContentVisible}
         showEditor={() => {
           return menuState === MenuState.Init || menuState === MenuState.Default
         }}
